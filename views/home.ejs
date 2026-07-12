@@ -1,0 +1,52 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+
+      <section class="home-hero">
+        <p class="eyebrow">Autonomous E-Commerce Co-Pilot</p>
+        <h1 class="home-title">While you sleep, Envoya keeps the shop open.</h1>
+        <p class="home-sub">
+          Envoya is a proactive agent built for independent brands and D2C solopreneurs. It watches
+          Shopify, Instagram, WhatsApp, and TikTok around the clock, then handles restocks, bookings,
+          and cart win-backs automatically \u2014 so the only thing waiting for you in the morning is a
+          single digest to approve.
+        </p>
+        <div class="home-cta">
+          <a href="/overview" class="primary-btn">Go to Dashboard</a>
+          <a href="/assistant" class="ghost-btn">Talk to the assistant</a>
+        </div>
+      </section>
+
+      <section class="home-pillars" id="pillars">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <h2 style="font-size:15px; margin:0;">What Envoya actually does</h2>
+        </div>
+        <div class="filter-row">
+          <select id="pillar-filter" class="select">
+            <option value="all">All pillars</option>
+            <option value="growth">Growth Ops</option>
+            <option value="omni">Omnichannel</option>
+            <option value="approval">Approval Routine</option>
+          </select>
+        </div>
+        <div class="pillar-grid" id="pillar-grid" aria-label="Product pillars">
+          <% pillars.forEach((p) => { %>
+            <article class="pillar-card" data-cat="<%= p.cat %>">
+              <span class="badge tag"><%= p.tag %></span>
+              <h3><%= p.title %></h3>
+              <p class="tiny"><%= p.body %></p>
+            </article>
+          <% }) %>
+        </div>
+        <p id="pillar-empty" class="tiny empty-state" style="display:none;">No pillars match that filter.</p>
+      </section>
+
+      <section class="home-platforms">
+        <p class="tiny platforms-label">Plugs directly into the tools you already run your brand on</p>
+        <div class="platform-badges">
+          <span>Shopify</span><span>Instagram</span><span>WhatsApp</span>
+          <span>TikTok</span><span>Google Sheets</span><span>Google Calendar</span>
+        </div>
+      </section>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>

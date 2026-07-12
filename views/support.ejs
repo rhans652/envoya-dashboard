@@ -1,0 +1,141 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+<%- include('partials/topbar', { showSearch: true }) -%>
+
+      <section class="metric-grid" aria-label="Support stats" style="grid-template-columns: repeat(3, minmax(0,1fr));">
+        <article class="metric">
+          <span>Average Satisfaction</span>
+          <strong><%= avgRating %> / 5</strong>
+          <div class="delta good"><%= feedback.length %> reviews</div>
+        </article>
+        <article class="metric">
+          <span>Total Feedback</span>
+          <strong><%= feedback.length %></strong>
+          <div class="delta watch">across all channels</div>
+        </article>
+        <article class="metric">
+          <span>Resolved</span>
+          <strong><%= resolvedCount %> / <%= feedback.length %></strong>
+          <div class="delta good">closed out</div>
+        </article>
+      </section>
+
+      <div class="section-head" style="margin-bottom: 12px;">
+        <h2 style="font-size:15px; margin:0;">Customer Feedback</h2>
+        <button class="ghost-btn small" type="button" data-bs-toggle="modal" data-bs-target="#feedbackModal" onclick="openFeedbackModal()">+ Add Feedback</button>
+      </div>
+
+      <div class="panel" style="overflow-x:auto;">
+        <table class="data-table" id="feedback-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Channel</th>
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% feedback.forEach((f) => { %>
+              <tr>
+                <td><%= f.customer %></td>
+                <td><%= f.channel %></td>
+                <td><%= '\u2605'.repeat(f.rating) + '\u2606'.repeat(5 - f.rating) %></td>
+                <td class="tiny"><%= f.comment %></td>
+                <td><span class="pill pill-<%= f.status.toLowerCase() %>"><%= f.status %></span></td>
+                <td class="row-actions">
+                  <button class="ghost-btn small" type="button"
+                    onclick='openFeedbackModal(<%- JSON.stringify(f) %>)'
+                    data-bs-toggle="modal" data-bs-target="#feedbackModal">Edit</button>
+                  <form action="/api/feedback/<%= f.id %>/delete" method="post" onsubmit="return confirm('Delete this feedback?');" style="display:inline;">
+                    <button class="ghost-btn small danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (feedback.length === 0) { %>
+              <tr><td colspan="6" class="tiny empty-state">No feedback yet. Use "+ Add Feedback" to add one.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add / Edit Feedback modal -->
+      <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form id="feedbackForm" method="post" action="/api/feedback">
+              <div class="modal-header">
+                <h5 class="modal-title" id="feedbackModalTitle">Add Feedback</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="form-row">
+                  <label for="feedbackCustomer">Customer</label>
+                  <input id="feedbackCustomer" name="customer" type="text" required>
+                </div>
+                <div class="form-row">
+                  <label for="feedbackChannel">Channel</label>
+                  <select id="feedbackChannel" name="channel" class="select" style="width:100%;">
+                    <option>WhatsApp</option>
+                    <option>Instagram</option>
+                    <option>Email</option>
+                    <option>Website</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="feedbackRating">Rating</label>
+                  <select id="feedbackRating" name="rating" class="select" style="width:100%;">
+                    <option value="5">5 \u2014 Excellent</option>
+                    <option value="4">4 \u2014 Good</option>
+                    <option value="3">3 \u2014 Okay</option>
+                    <option value="2">2 \u2014 Poor</option>
+                    <option value="1">1 \u2014 Very poor</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="feedbackComment">Comment</label>
+                  <textarea id="feedbackComment" name="comment" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                  <label for="feedbackStatus">Status</label>
+                  <select id="feedbackStatus" name="status" class="select" style="width:100%;">
+                    <option>New</option>
+                    <option>Reviewed</option>
+                    <option>Resolved</option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="ghost-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="primary-btn">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function openFeedbackModal(f) {
+          const form = document.getElementById('feedbackForm');
+          const title = document.getElementById('feedbackModalTitle');
+          if (f) {
+            form.action = '/api/feedback/' + f.id + '/update';
+            title.textContent = 'Edit Feedback';
+            document.getElementById('feedbackCustomer').value = f.customer;
+            document.getElementById('feedbackChannel').value = f.channel;
+            document.getElementById('feedbackRating').value = f.rating;
+            document.getElementById('feedbackComment').value = f.comment;
+            document.getElementById('feedbackStatus').value = f.status;
+          } else {
+            form.action = '/api/feedback';
+            title.textContent = 'Add Feedback';
+            form.reset();
+          }
+        }
+      </script>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>

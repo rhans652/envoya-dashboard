@@ -1,0 +1,149 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+<%- include('partials/topbar', { showSearch: true }) -%>
+
+      <div class="section-head" style="margin-bottom: 12px;">
+        <h2 style="font-size:15px; margin:0;">Suggested Template</h2>
+      </div>
+
+      <div class="template-suggest">
+        <div class="template-preview">
+          <% if (template.image) { %>
+            <img src="<%= template.image %>" alt="<%= template.name %>" class="template-preview-image">
+          <% } else { %>
+            <span class="template-preview-icon"><%= template.icon %></span>
+          <% } %>
+        </div>
+        <div class="template-suggest-body">
+          <p class="tiny template-suggest-eyebrow">Based on your top campaign by reach</p>
+          <p class="template-suggest-headline"><%= topCampaign.name %> <span class="tiny">&middot; <%= topCampaign.reach.toLocaleString() %> reach</span></p>
+          <p class="template-suggest-name"><%= template.name %></p>
+          <p class="tiny"><%= template.description %></p>
+          <button class="primary-btn small" type="button" id="use-template-btn"
+            onclick='openCampaignModal({ name: "<%= template.name %>", channel: "Instagram", status: "Draft" })'
+            data-bs-toggle="modal" data-bs-target="#campaignModal">Use This Template</button>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin: 22px 0 12px;">
+        <h2 style="font-size:15px; margin:0;">Campaigns</h2>
+        <button class="ghost-btn small" type="button" data-bs-toggle="modal" data-bs-target="#campaignModal" onclick="openCampaignModal()">+ Add Campaign</button>
+      </div>
+
+      <div class="panel" style="overflow-x:auto;">
+        <table class="data-table" id="campaign-table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Reach</th>
+              <th>Engagement</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% campaigns.forEach((c) => { %>
+              <tr>
+                <td><%= c.name %></td>
+                <td><%= c.channel %></td>
+                <td><span class="pill pill-<%= c.status.toLowerCase() %>"><%= c.status %></span></td>
+                <td><%= c.reach.toLocaleString() %></td>
+                <td><%= c.engagement %></td>
+                <td class="row-actions">
+                  <button class="ghost-btn small" type="button"
+                    onclick='openCampaignModal(<%- JSON.stringify(c) %>)'
+                    data-bs-toggle="modal" data-bs-target="#campaignModal">Edit</button>
+                  <form action="/api/campaigns/<%= c.id %>/delete" method="post" onsubmit="return confirm('Delete this campaign?');" style="display:inline;">
+                    <button class="ghost-btn small danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (campaigns.length === 0) { %>
+              <tr><td colspan="6" class="tiny empty-state">No campaigns yet. Use "+ Add Campaign" to add one.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add / Edit Campaign modal -->
+      <div class="modal fade" id="campaignModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form id="campaignForm" method="post" action="/api/campaigns">
+              <div class="modal-header">
+                <h5 class="modal-title" id="campaignModalTitle">Add Campaign</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="form-row">
+                  <label for="campaignName">Campaign name</label>
+                  <input id="campaignName" name="name" type="text" required>
+                </div>
+                <div class="form-row">
+                  <label for="campaignChannel">Channel</label>
+                  <select id="campaignChannel" name="channel" class="select" style="width:100%;">
+                    <option>Instagram</option>
+                    <option>TikTok</option>
+                    <option>WhatsApp</option>
+                    <option>Email</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="campaignStatus">Status</label>
+                  <select id="campaignStatus" name="status" class="select" style="width:100%;">
+                    <option>Draft</option>
+                    <option>Scheduled</option>
+                    <option>Live</option>
+                    <option>Completed</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="campaignReach">Reach</label>
+                  <input id="campaignReach" name="reach" type="number" min="0" value="0">
+                </div>
+                <div class="form-row">
+                  <label for="campaignEngagement">Engagement</label>
+                  <input id="campaignEngagement" name="engagement" type="text" placeholder="e.g. 6.2%">
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="ghost-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="primary-btn">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function openCampaignModal(c) {
+          const form = document.getElementById('campaignForm');
+          const title = document.getElementById('campaignModalTitle');
+          if (c && c.id) {
+            form.action = '/api/campaigns/' + c.id + '/update';
+            title.textContent = 'Edit Campaign';
+            document.getElementById('campaignName').value = c.name;
+            document.getElementById('campaignChannel').value = c.channel;
+            document.getElementById('campaignStatus').value = c.status;
+            document.getElementById('campaignReach').value = c.reach;
+            document.getElementById('campaignEngagement').value = c.engagement === '\u2014' ? '' : c.engagement;
+          } else if (c) {
+            // Prefilled from "Use This Template" — creates a new campaign, doesn't edit one.
+            form.action = '/api/campaigns';
+            title.textContent = 'Add Campaign';
+            form.reset();
+            document.getElementById('campaignName').value = c.name || '';
+            if (c.channel) document.getElementById('campaignChannel').value = c.channel;
+            if (c.status) document.getElementById('campaignStatus').value = c.status;
+          } else {
+            form.action = '/api/campaigns';
+            title.textContent = 'Add Campaign';
+            form.reset();
+          }
+        }
+      </script>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>

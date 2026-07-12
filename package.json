@@ -1,0 +1,18 @@
+{
+  "name": "envoya-dashboard",
+  "version": "1.0.0",
+  "description": "Envoya operating dashboard \u2014 multi-page Express + EJS + Bootstrap app with a Botpress/n8n integration slot.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.1"
+  }
+}

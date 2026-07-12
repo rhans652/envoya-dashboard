@@ -1,0 +1,90 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+<%- include('partials/topbar', { showSearch: true }) -%>
+
+      <div class="workspace">
+        <section class="section" aria-labelledby="chat-demo-title">
+          <div class="section-head">
+            <h2 id="chat-demo-title">Assistant</h2>
+          </div>
+          <div class="panel chat-demo-panel">
+            <div id="chat-demo-messages" class="chat-demo-body">
+              <div class="chat-bubble-in">Hi! Ask me about bookings, inventory, or your last order.</div>
+            </div>
+            <div class="chat-quick-replies" id="chat-demo-quick-replies">
+              <button type="button" data-message="Track my order">Track my order</button>
+              <button type="button" data-message="Check product availability">Check availability</button>
+              <button type="button" data-message="I'd like to book a fitting">Book a fitting</button>
+              <button type="button" data-message="I need to talk to a human">Talk to a human</button>
+            </div>
+            <div class="chat-demo-foot">
+              <input id="chat-demo-input" type="text" placeholder="Type a message…">
+              <button class="primary-btn small" id="chat-demo-send" type="button">Send</button>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <section class="section" aria-labelledby="bot-status-title">
+            <div class="section-head">
+              <h2 id="bot-status-title">Bot Status</h2>
+            </div>
+            <div class="panel">
+              <% if (chatbot.faqWebhook) { %>
+                <p class="tiny"><span class="status-dot status-live"></span> Connected to n8n.</p>
+                <p class="tiny" style="margin-top:8px; word-break:break-all;">FAQ workflow: <code><%= chatbot.faqWebhook %></code></p>
+                <p class="tiny" style="margin-top:8px;">No Botpress here \u2014 this box sends every message straight to that workflow through <code>POST /api/faq-chat</code>. The chat bubble bottom-right uses a separate workflow (<code>chatbot.bubbleWebhook</code>) through <code>POST /api/chat</code>.</p>
+              <% } else { %>
+                <p class="tiny"><span class="status-dot status-demo"></span> No n8n webhook configured. Set <code>chatbot.faqWebhook</code> in <code>server.js</code>.</p>
+              <% } %>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="telegram-cta-title" style="margin-top: 16px;">
+            <div class="section-head">
+              <h2 id="telegram-cta-title">Prefer Telegram?</h2>
+            </div>
+            <a
+              class="panel telegram-cta"
+              href="<%= chatbot.telegramBotUrl %>"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the Envoya bot on Telegram (opens in a new tab)"
+            >
+              <span class="telegram-cta-icon" aria-hidden="true">
+                <svg viewBox="0 0 240 240" width="26" height="26" fill="currentColor">
+                  <path d="M120 240c66.3 0 120-53.7 120-120S186.3 0 120 0 0 53.7 0 120s53.7 120 120 120Zm-3.9-89.2 62.7-59.2c2.7-2.5-.6-3.7-4.2-1.4L92.7 141.1l-33.6-10.8c-7.3-2.2-7.3-7.3 1.6-10.8l131.3-50.6c6.1-2.6 11.9 1.5 9.6 10.9l-22.4 105.5c-1.6 7.3-6 9.1-12.1 5.7l-33.5-24.7-16.2 15.5c-1.8 1.8-3.3 3.3-6.3 3.3Z"/>
+                </svg>
+              </span>
+              <span class="telegram-cta-text">
+                <strong>Chat with Envoya on Telegram</strong>
+                <span class="tiny">Open our Telegram bot for bookings, order tracking, and support on the go.</span>
+              </span>
+              <span class="telegram-cta-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </section>
+        </aside>
+      </div>
+
+      <section class="section" aria-labelledby="faq-title" style="margin-top: 22px;">
+        <div class="section-head">
+          <h2 id="faq-title">FAQ the assistant is trained on</h2>
+        </div>
+        <div class="accordion" id="faq-accordion">
+          <% faqs.forEach((f, i) => { %>
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button <%= i === 0 ? '' : 'collapsed' %>" type="button" data-bs-toggle="collapse" data-bs-target="#faq-<%= i %>">
+                  <%= f.q %>
+                </button>
+              </h2>
+              <div id="faq-<%= i %>" class="accordion-collapse collapse <%= i === 0 ? 'show' : '' %>" data-bs-parent="#faq-accordion">
+                <div class="accordion-body tiny"><%= f.a %></div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>

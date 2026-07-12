@@ -1,0 +1,51 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+<%- include('partials/topbar', { showSearch: false }) -%>
+
+      <div class="workspace">
+        <section class="section" aria-labelledby="nodes-title">
+          <div class="section-head">
+            <h2 id="nodes-title">Automation Node Board</h2>
+          </div>
+          <div class="panel node-list" id="node-list">
+            <% nodes.forEach((node) => { %>
+              <article class="node-row" data-node-id="<%= node.id %>">
+                <div class="node-info">
+                  <span class="node-dot node-dot-<%= node.status %>"></span>
+                  <div>
+                    <div class="node-name"><%= node.name %></div>
+                    <div class="tiny"><%= node.system %></div>
+                  </div>
+                </div>
+                <div class="node-controls">
+                  <span class="tiny node-status-label"><%= node.status === 'connected' ? 'Connected' : 'Disconnected' %></span>
+                  <button class="toggle toggle-<%= node.status %>" type="button" role="switch" aria-checked="<%= node.status === 'connected' %>" aria-label="Toggle <%= node.name %>">
+                    <span class="toggle-knob"></span>
+                  </button>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+      </div>
+
+      <section class="section" aria-labelledby="queries-title" style="margin-top: 22px;">
+        <div class="section-head">
+          <h2 id="queries-title">One Query, Every Channel</h2>
+        </div>
+        <div class="query-grid">
+          <% overviewQueries.forEach((o) => { %>
+            <article class="query-card">
+              <div class="query-top">
+                <span class="query-badge"><%= o.badge %></span>
+                <span class="query-platform"><%= o.platform %></span>
+              </div>
+              <p class="query-text"><%= o.query %></p>
+              <p class="tiny query-action">&rarr; <%= o.action %></p>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>

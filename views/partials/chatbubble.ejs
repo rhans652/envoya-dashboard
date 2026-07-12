@@ -1,0 +1,52 @@
+  <!-- ===================================================================
+       CHAT WIDGET — talks to n8n only, no Botpress.
+       Every message typed here is POSTed to /api/chat (see server.js),
+       which forwards it server-side to chatbot.bubbleWebhook and returns
+       whatever that workflow replies with. To change the workflow this
+       hits, edit chatbot.bubbleWebhook at the top of server.js.
+       (The big FAQ box on the Assistant page uses a separate workflow —
+       chatbot.faqWebhook via POST /api/faq-chat.)
+  =================================================================== -->
+
+  <div class="chat-launcher" id="chat-launcher">
+    <span class="chat-launcher-label">Chat with Envoya AI</span>
+    <button id="widget-toggle" class="chat-toggle" aria-label="Open Envoya AI chat support">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M4 6C4 4.89543 4.89543 4 6 4H18C19.1046 4 20 4.89543 20 6V14C20 15.1046 19.1046 16 18 16H9L5 20V16H6C4.89543 16 4 15.1046 4 14V6Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="8.5" cy="10" r="1.1" fill="white"/>
+        <circle cx="12" cy="10" r="1.1" fill="white"/>
+        <circle cx="15.5" cy="10" r="1.1" fill="white"/>
+      </svg>
+      <span class="chat-toggle-badge">AI</span>
+    </button>
+  </div>
+
+  <div id="widget-panel" class="chat-panel">
+    <button type="button" id="widget-resize-handle" class="chat-resize-handle" aria-label="Drag to resize the chat window" title="Drag to resize">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 4L4 20M20 12L12 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="chat-panel-head">
+      <img src="/assets/logo-mark.png" alt="">
+      <div>
+        <p class="chat-panel-name">Envoya Bakery Assistant</p>
+        <p class="chat-panel-status"><span class="status-dot status-live"></span> Connected to your n8n workflow</p>
+      </div>
+    </div>
+    <div id="widget-messages" class="chat-panel-body">
+      <div class="chat-bubble-in">Hi, welcome to Envoya Bakery! 🧁 We're a pastry business specializing in cakes, brownies, and custom baked goods. I can help you check what's fresh today, place or track an order, book a pickup time, or answer questions about our menu — what can I help with?</div>
+    </div>
+    <div class="chat-quick-replies" id="widget-quick-replies">
+      <button type="button" data-message="What's fresh today?">What's fresh today?</button>
+      <button type="button" data-message="I'd like to place a custom cake order">Custom cake order</button>
+      <button type="button" data-message="Track my order">Track my order</button>
+      <button type="button" data-message="I need to talk to a human">Talk to a human</button>
+    </div>
+    <div class="chat-panel-foot">
+      <input id="widget-input" type="text" placeholder="Type a message…">
+      <button id="widget-send" type="button">Send</button>
+    </div>
+  </div>
+
+  <!-- Toggle behavior lives in public/js/app.js (initWidget) — kept out of
+       this partial so there's only ever one click handler on the button. -->
+  <!-- Resize behavior lives in public/js/app.js (initResizableChat). -->

@@ -1,0 +1,217 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+<%- include('partials/topbar', { showSearch: true }) -%>
+
+      <!-- ============================= SUPPLIER DETAILS ============================= -->
+      <div class="section-head" style="margin-bottom: 12px;">
+        <h2 style="font-size:15px; margin:0;">Supplier Details</h2>
+        <button class="ghost-btn small" type="button" data-bs-toggle="modal" data-bs-target="#supplierModal" onclick="openSupplierModal()">+ Add Supplier</button>
+      </div>
+
+      <div class="panel" style="overflow-x:auto; margin-bottom: 28px;">
+        <table class="data-table" id="supplier-table">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Product</th>
+              <th>PO Status</th>
+              <th>Progress</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% suppliers.forEach((s) => { %>
+              <tr>
+                <td><%= s.name %></td>
+                <td><%= s.product %></td>
+                <td><%= s.poStatus %></td>
+                <td>
+                  <div class="progress-track"><div class="progress-fill" style="width:<%= s.progress %>%;"></div></div>
+                  <span class="tiny"><%= s.progress %>%</span>
+                </td>
+                <td class="row-actions">
+                  <button class="ghost-btn small" type="button"
+                    onclick='openSupplierModal(<%- JSON.stringify(s) %>)'
+                    data-bs-toggle="modal" data-bs-target="#supplierModal">Edit</button>
+                  <form action="/api/suppliers/<%= s.id %>/delete" method="post" onsubmit="return confirm('Delete this supplier?');" style="display:inline;">
+                    <button class="ghost-btn small danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (suppliers.length === 0) { %>
+              <tr><td colspan="5" class="tiny empty-state">No suppliers yet. Use "+ Add Supplier" to add one.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ============================= OUR INVENTORY ============================= -->
+      <div class="section-head" style="margin-bottom: 12px;">
+        <h2 style="font-size:15px; margin:0;">Our Inventory</h2>
+        <button class="ghost-btn small" type="button" data-bs-toggle="modal" data-bs-target="#inventoryModal" onclick="openInventoryModal()">+ Add Inventory Item</button>
+      </div>
+
+      <div class="panel" style="overflow-x:auto;">
+        <table class="data-table" id="inventory-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Product</th>
+              <th>Stock on Hand</th>
+              <th>Availability</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% inventory.forEach((i) => { %>
+              <tr>
+                <td>
+                  <% if (i.image) { %>
+                    <img src="<%= i.image %>" alt="<%= i.product %>" class="inventory-thumb">
+                  <% } else { %>
+                    <div class="inventory-thumb inventory-thumb-empty">🎂</div>
+                  <% } %>
+                </td>
+                <td><%= i.product %></td>
+                <td>
+                  <span class="tiny" style="font-weight:700; color:var(--ink);"><%= i.stock.toLocaleString() %></span>
+                  <span class="tiny"> units</span>
+                </td>
+                <td><span class="pill pill-<%= i.availability.toLowerCase().replace(/ /g,'-') %>"><%= i.availability %></span></td>
+                <td class="row-actions">
+                  <button class="ghost-btn small" type="button"
+                    onclick='openInventoryModal(<%- JSON.stringify(i) %>)'
+                    data-bs-toggle="modal" data-bs-target="#inventoryModal">Edit</button>
+                  <form action="/api/inventory/<%= i.id %>/delete" method="post" onsubmit="return confirm('Delete this inventory item?');" style="display:inline;">
+                    <button class="ghost-btn small danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (inventory.length === 0) { %>
+              <tr><td colspan="5" class="tiny empty-state">No inventory items yet. Use "+ Add Inventory Item" to add one.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add / Edit Supplier modal -->
+      <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form id="supplierForm" method="post" action="/api/suppliers">
+              <div class="modal-header">
+                <h5 class="modal-title" id="supplierModalTitle">Add Supplier</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="form-row">
+                  <label for="supplierName">Supplier name</label>
+                  <input id="supplierName" name="name" type="text" required>
+                </div>
+                <div class="form-row">
+                  <label for="supplierProduct">Product</label>
+                  <input id="supplierProduct" name="product" type="text" required>
+                </div>
+                <div class="form-row">
+                  <label for="supplierPoStatus">PO Status</label>
+                  <select id="supplierPoStatus" name="poStatus" class="select" style="width:100%;">
+                    <option>Ordered</option>
+                    <option>In Production</option>
+                    <option>Shipped</option>
+                    <option>Delivered</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="supplierProgress">Progress (%)</label>
+                  <input id="supplierProgress" name="progress" type="number" min="0" max="100" value="0">
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="ghost-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="primary-btn">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Inventory modal -->
+      <div class="modal fade" id="inventoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form id="inventoryForm" method="post" action="/api/inventory">
+              <div class="modal-header">
+                <h5 class="modal-title" id="inventoryModalTitle">Add Inventory Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="form-row">
+                  <label for="inventoryProduct">Product</label>
+                  <input id="inventoryProduct" name="product" type="text" required>
+                </div>
+                <div class="form-row">
+                  <label for="inventoryImage">Photo URL (optional)</label>
+                  <input id="inventoryImage" name="image" type="text" placeholder="/assets/products/your-photo.jpg">
+                </div>
+                <div class="form-row">
+                  <label for="inventoryStock">Stock on hand (units)</label>
+                  <input id="inventoryStock" name="stock" type="number" min="0" value="0">
+                </div>
+                <div class="form-row">
+                  <label for="inventoryAvailability">Availability</label>
+                  <select id="inventoryAvailability" name="availability" class="select" style="width:100%;">
+                    <option>In Stock</option>
+                    <option>Low Stock</option>
+                    <option>Out of Stock</option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="ghost-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="primary-btn">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function openSupplierModal(s) {
+          const form = document.getElementById('supplierForm');
+          const title = document.getElementById('supplierModalTitle');
+          if (s) {
+            form.action = '/api/suppliers/' + s.id + '/update';
+            title.textContent = 'Edit Supplier';
+            document.getElementById('supplierName').value = s.name;
+            document.getElementById('supplierProduct').value = s.product;
+            document.getElementById('supplierPoStatus').value = s.poStatus;
+            document.getElementById('supplierProgress').value = s.progress;
+          } else {
+            form.action = '/api/suppliers';
+            title.textContent = 'Add Supplier';
+            form.reset();
+          }
+        }
+
+        function openInventoryModal(i) {
+          const form = document.getElementById('inventoryForm');
+          const title = document.getElementById('inventoryModalTitle');
+          if (i) {
+            form.action = '/api/inventory/' + i.id + '/update';
+            title.textContent = 'Edit Inventory Item';
+            document.getElementById('inventoryProduct').value = i.product;
+            document.getElementById('inventoryImage').value = i.image || '';
+            document.getElementById('inventoryStock').value = i.stock;
+            document.getElementById('inventoryAvailability').value = i.availability;
+          } else {
+            form.action = '/api/inventory';
+            title.textContent = 'Add Inventory Item';
+            form.reset();
+          }
+        }
+      </script>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>

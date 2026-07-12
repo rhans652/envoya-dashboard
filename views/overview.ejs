@@ -1,0 +1,134 @@
+<%- include('partials/head') -%>
+<%- include('partials/topnav') -%>
+<%- include('partials/topbar', { showSearch: true }) -%>
+
+      <section class="metric-grid" aria-label="Key metrics">
+        <% metrics.forEach((m) => { %>
+          <article class="metric">
+            <span><%= m.label %></span>
+            <strong><%= m.value %></strong>
+            <div class="delta <%= m.tone %>"><%= m.delta %></div>
+          </article>
+        <% }) %>
+      </section>
+
+      <section class="digest-banner" id="digest-banner" data-approved="<%= digest.approved %>">
+        <div>
+          <p class="digest-eyebrow">One-Click Approval Routine</p>
+          <p class="digest-line">
+            <strong><%= digest.inquiriesHandled %> inquiries</strong> handled,
+            <strong><%= digest.ordersBooked %> custom orders</strong> booked, and
+            <strong><%= digest.postsPrepped %> trend-optimized post</strong> prepped for peak hours.
+          </p>
+        </div>
+        <button class="primary-btn" id="digest-approve" type="button">Approve All</button>
+      </section>
+
+      <div class="workspace">
+        <section class="section" aria-labelledby="feed-title">
+          <div class="section-head">
+            <h2 id="feed-title">Overnight Action Feed</h2>
+            <button class="ghost-btn small" type="button" data-bs-toggle="modal" data-bs-target="#actionModal" onclick="openActionModal()">+ Log Action</button>
+          </div>
+          <div class="panel feed-list" id="action-feed">
+            <% actionFeed.forEach((action) => { %>
+              <article class="feed-item <%= action.status === 'approved' ? 'is-resolved' : '' %>" data-action-id="<%= action.id %>">
+                <div class="feed-top">
+                  <span class="badge"><%= action.tag %></span>
+                  <span class="tiny"><%= action.time %></span>
+                </div>
+                <div class="subject"><%= action.title %></div>
+                <p class="tiny feed-detail"><%= action.detail %></p>
+                <div class="feed-actions">
+                  <% if (action.status === 'pending') { %>
+                    <button class="primary-btn small feed-approve" type="button" data-action-id="<%= action.id %>">Approve</button>
+                  <% } else { %>
+                    <span class="tiny resolved-label">\u2713 Approved</span>
+                  <% } %>
+                  <button class="ghost-btn small" type="button"
+                    onclick='openActionModal(<%- JSON.stringify(action) %>)'
+                    data-bs-toggle="modal" data-bs-target="#actionModal">Edit</button>
+                  <form action="/api/actions/<%= action.id %>/delete" method="post" onsubmit="return confirm('Delete this action?');" style="display:inline;">
+                    <button class="ghost-btn small danger" type="submit">Delete</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+            <% if (actionFeed.length === 0) { %>
+              <p class="tiny empty-state">No actions logged yet. Use "+ Log Action" to add one.</p>
+            <% } %>
+          </div>
+        </section>
+
+        <aside>
+          <section class="section" aria-labelledby="tips-title">
+            <div class="section-head">
+              <h2 id="tips-title">Today's Focus</h2>
+            </div>
+            <div class="task-list">
+              <article class="decision-item"><strong>Restock</strong><p class="tiny">Approve the Aurora Knit supplier order before 9 AM.</p></article>
+              <article class="decision-item"><strong>Booking</strong><p class="tiny">Confirm the WhatsApp fitting deposit clears today.</p></article>
+              <article class="decision-item"><strong>Capacity</strong><p class="tiny">Next week is trending toward full \u2014 review Sheets.</p></article>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <!-- Add / Edit Action modal — one form, action + fields swapped by JS -->
+      <div class="modal fade" id="actionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form id="actionForm" method="post" action="/api/actions">
+              <div class="modal-header">
+                <h5 class="modal-title" id="actionModalTitle">Log Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="form-row">
+                  <label for="actionTitle">Title</label>
+                  <input id="actionTitle" name="title" type="text" required>
+                </div>
+                <div class="form-row">
+                  <label for="actionTag">Tag</label>
+                  <select id="actionTag" name="tag" class="select" style="width:100%;">
+                    <option value="TREND">TREND</option>
+                    <option value="BOOKING">BOOKING</option>
+                    <option value="WIN-BACK">WIN-BACK</option>
+                    <option value="CAPACITY">CAPACITY</option>
+                    <option value="OTHER">OTHER</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="actionDetail">Detail</label>
+                  <textarea id="actionDetail" name="detail" rows="3" required></textarea>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="ghost-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="primary-btn" id="actionSubmitBtn">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function openActionModal(action) {
+          const form = document.getElementById('actionForm');
+          const title = document.getElementById('actionModalTitle');
+          if (action) {
+            form.action = '/api/actions/' + action.id + '/update';
+            title.textContent = 'Edit Action';
+            document.getElementById('actionTitle').value = action.title;
+            document.getElementById('actionTag').value = action.tag;
+            document.getElementById('actionDetail').value = action.detail;
+          } else {
+            form.action = '/api/actions';
+            title.textContent = 'Log Action';
+            form.reset();
+          }
+        }
+      </script>
+
+<%- include('partials/chatbubble') -%>
+<%- include('partials/scripts') -%>
